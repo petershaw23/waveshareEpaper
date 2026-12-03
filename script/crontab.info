@@ -1,11 +1,52 @@
+# ==============================================================
+# User-Crontab (pi) - Pi "waveshare"
+# Hinweis: button.py und wlan_watchdog.sh stehen in der ROOT-Crontab
+#          (sudo crontab -e)
+# Format: Minute Stunde Tag Monat Wochentag Befehl
+#         Wochentag: 1-5 = Mo-Fr, 6,0 = Sa,So
+# ==============================================================
 
-#write this to crontab -e
+# ==============================================================
+# MO-FR
+# ==============================================================
 
-@reboot python3 /home/pi/script/waveshareEpaper/script/button.py > /home/pi/button.log 2>&1 &
+# --- E-Paper Uhr-Anzeige (waveshare_uhr3.py, jede Minute) ---
+# 07:00-08:59
+* 7-8 * * 1-5 python3 /home/pi/script/waveshareEpaper/script/waveshare_uhr3.py > /dev/null 2>&1
+# 12:40-13:20
+40-59 12 * * 1-5 python3 /home/pi/script/waveshareEpaper/script/waveshare_uhr3.py > /dev/null 2>&1
+0-20 13 * * 1-5 python3 /home/pi/script/waveshareEpaper/script/waveshare_uhr3.py > /dev/null 2>&1
+# 17:00-21:59
+* 17-21 * * 1-5 python3 /home/pi/script/waveshareEpaper/script/waveshare_uhr3.py > /dev/null 2>&1
 
-* 7-9 * * * python3 /home/pi/script/waveshareEpaper/script/waveshare_uhr3.py > /dev/null 2>&1
-0 10 * * * python3 /home/pi/script/waveshareEpaper/script/clean.py > /home/pi/clean.log 2>&1
+# --- E-Paper Display löschen (clean.py) ---
+0 9 * * 1-5 python3 /home/pi/script/waveshareEpaper/script/clean.py > /home/pi/clean.log 2>&1
+21 13 * * 1-5 python3 /home/pi/script/waveshareEpaper/script/clean.py > /home/pi/clean.log 2>&1
+0 22 * * 1-5 python3 /home/pi/script/waveshareEpaper/script/clean.py > /home/pi/clean.log 2>&1
 
-* 17-21 * * * python3 /home/pi/script/waveshareEpaper/script/waveshare_uhr3.py > /dev/null 2>&1
-0 22 * * * python3 /home/pi/script/waveshareEpaper/script/clean.py > /home/pi/clean.log 2>&1
+# ==============================================================
+# SA + SO
+# ==============================================================
 
+# --- E-Paper Uhr-Anzeige (waveshare_uhr3.py, jede Minute) ---
+# 09:30-10:30
+30-59 9 * * 6,0 python3 /home/pi/script/waveshareEpaper/script/waveshare_uhr3.py > /dev/null 2>&1
+0-30 10 * * 6,0 python3 /home/pi/script/waveshareEpaper/script/waveshare_uhr3.py > /dev/null 2>&1
+# 11:50-12:40
+50-59 11 * * 6,0 python3 /home/pi/script/waveshareEpaper/script/waveshare_uhr3.py > /dev/null 2>&1
+0-40 12 * * 6,0 python3 /home/pi/script/waveshareEpaper/script/waveshare_uhr3.py > /dev/null 2>&1
+# 17:30-21:59
+30-59 17 * * 6,0 python3 /home/pi/script/waveshareEpaper/script/waveshare_uhr3.py > /dev/null 2>&1
+* 18-21 * * 6,0 python3 /home/pi/script/waveshareEpaper/script/waveshare_uhr3.py > /dev/null 2>&1
+
+# --- E-Paper Display löschen (clean.py) ---
+31 10 * * 6,0 python3 /home/pi/script/waveshareEpaper/script/clean.py > /home/pi/clean.log 2>&1
+41 12 * * 6,0 python3 /home/pi/script/waveshareEpaper/script/clean.py > /home/pi/clean.log 2>&1
+0 22 * * 6,0 python3 /home/pi/script/waveshareEpaper/script/clean.py > /home/pi/clean.log 2>&1
+
+# ==============================================================
+# TÄGLICH
+# ==============================================================
+
+# --- Monitoring: Werte an ThingSpeak senden (alle 5 Minuten) ---
+*/5 * * * * /home/pi/thingspeak_stats.sh > /dev/null 2>&1
